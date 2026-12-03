@@ -225,20 +225,8 @@ async function saveProgressToFirestore() {
 }
 
 async function checkMembershipAndLoad(user) {
-  const emailLower = (user.email || '').toLowerCase();
-  const campaignRef = doc(db, 'campaigns', CAMPAIGN_ID);
-  const campaignSnap = await getDoc(campaignRef);
-
-  if (!campaignSnap.exists()) {
-    return false;
-  }
-
-  const data = campaignSnap.data();
-  const members = Array.isArray(data.memberEmails)
-    ? data.memberEmails.map((m) => String(m).trim().toLowerCase())
-    : [];
-
-  if (!members.includes(emailLower)) {
+  const emailLower = (user.email || '').trim().toLowerCase();
+  if (!emailLower) {
     return false;
   }
 
@@ -317,12 +305,12 @@ function renderAccessGate(state, email = '') {
   authGate.classList.remove('hidden');
 
   if (state === 'denied') {
-    authGateTitle.textContent = '無權限檢視活動內容';
-    authGateMessage.textContent = `您的 Gmail（${email}）目前不在 memberEmails 授權名單中，因此無法查看或參與此活動。`;
+    authGateTitle.textContent = '無法載入活動內容';
+    authGateMessage.textContent = `帳號（${email}）驗證或資料讀取失敗，請稍後再試或切換其他 Google 帳號。`;
     authGateLoginBtn.textContent = '切換其他 Google 帳號';
   } else {
     authGateTitle.textContent = '請先使用 Google 帳號登入';
-    authGateMessage.textContent = '本活動僅限已加入 memberEmails 白名單的成員檢視與參與，請使用您的 Gmail 登入驗證。';
+    authGateMessage.textContent = '請使用您的 Gmail / Google 帳號登入，即可檢視活動內容並同步雲端集章進度。';
     authGateLoginBtn.textContent = '使用 Google 登入';
   }
 }

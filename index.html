@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>認識食物銀行</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">資源不浪費，台灣無飢餓</span>
+        <h1>認識食物銀行</h1>
+        <p class="subtitle">D-1 數位疊印明信片收集</p>
+      </div>
+
+      <div class="account-panel" aria-label="帳號與集章進度">
+        <div class="account-row">
+          <span id="accountStatusText" class="account-status">尚未登入 Google 帳號</span>
+          <button type="button" id="googleLoginBtn" class="btn btn-sm btn-primary">使用 Google 登入</button>
+          <button type="button" id="logoutBtn" class="btn btn-sm btn-ghost hidden">登出</button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label-row">
+            <span>集章進度</span>
+            <strong id="progressCountText">0 / 4 枚印章</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progressBarTrack">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 權限與 Google 登入閘門（僅 memberEmails 內成員可進入內容） -->
+  <section id="authGate" class="container auth-gate-wrap" aria-live="polite">
+    <div class="card auth-gate-card">
+      <h2 id="authGateTitle">請先使用 Google 帳號登入</h2>
+      <p id="authGateMessage" class="helper-text">本活動僅限已加入 <code>memberEmails</code> 白名單的成員檢視與參與，請使用您的 Gmail 登入驗證。</p>
+      <div class="btn-group">
+        <button type="button" id="authGateLoginBtn" class="btn btn-primary">使用 Google 登入</button>
+      </div>
+    </div>
+  </section>
+
+  <nav id="floorNav" class="floor-nav hidden" aria-label="D-1 任務切換">
+    <div class="container floor-nav-inner">
+      <span class="nav-hint">D-1：</span>
+      <div class="floor-tabs" role="tablist">
+        <button type="button" class="floor-tab" data-floor="1" role="tab" aria-selected="true">
+          <span class="floor-label">看影片</span>
+          <span class="stamp-dot" data-dot="1"></span>
+        </button>
+        <button type="button" class="floor-tab" data-floor="2" role="tab" aria-selected="false">
+          <span class="floor-label">隨堂考</span>
+          <span class="stamp-dot" data-dot="2"></span>
+        </button>
+        <button type="button" class="floor-tab" data-floor="3" role="tab" aria-selected="false">
+          <span class="floor-label">寫心得</span>
+          <span class="stamp-dot" data-dot="3"></span>
+        </button>
+        <button type="button" class="floor-tab" data-floor="4" role="tab" aria-selected="false">
+          <span class="floor-label">裝飾匯出</span>
+          <span class="stamp-dot" data-dot="4"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="mainLayout" class="container main-layout hidden">
+    <!-- 左側 / 上方：數位疊印明信片預覽 -->
+    <section class="card postcard-section" aria-labelledby="postcardHeading">
+      <div class="section-head">
+        <h2 id="postcardHeading">紀念明信片數位疊印畫布</h2>
+        <span id="postcardBadge" class="status-pill">收集進度 0/4</span>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="postcardCanvas" width="900" height="600" aria-label="食物銀行惜食不浪費紀念明信片畫布"></canvas>
+      </div>
+
+      <ul class="layer-legend" aria-label="四層印章圖層狀態">
+        <li class="legend-item" data-legend="1">
+          <span class="swatch swatch-1"></span>
+          <span>圖層 1：協會標誌圖示</span>
+        </li>
+        <li class="legend-item" data-legend="2">
+          <span class="swatch swatch-2"></span>
+          <span>圖層 2：台灣全民食物銀行協會</span>
+        </li>
+        <li class="legend-item" data-legend="3">
+          <span class="swatch swatch-3"></span>
+          <span>圖層 3：No Waste, No Hunger</span>
+        </li>
+        <li class="legend-item" data-legend="4">
+          <span class="swatch swatch-4"></span>
+          <span>圖層 4：資源不浪費，台灣無飢餓</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 右側 / 下方：任務互動區 -->
+    <section class="card task-section" aria-live="polite">
+      <!-- 任務 1 -->
+      <article id="panel-floor-1" class="floor-panel">
+        <div class="panel-header">
+          <span class="floor-tag tag-1">任務一</span>
+          <h2>帳號驗證與觀看主題影片</h2>
+          <p>請先確認您的 Google 成員身份並觀看認識食物銀行短片，即可解鎖第 1 層「協會標誌圖示」。</p>
+        </div>
+
+        <div class="step-box">
+          <h3>步驟 1：已驗證的成員帳號</h3>
+          <p id="floor1AccountHint" class="helper-text">正在確認 Gmail 成員身份...</p>
+        </div>
+
+        <div class="step-box">
+          <h3>步驟 2：觀看食物銀行主題影片</h3>
+          <div class="video-simulator" id="videoSimulator">
+            <div class="video-screen" id="videoScreen">
+              <div class="video-overlay">
+                <span class="video-pill">校園食物銀行宣導短片</span>
+                <p id="videoCaption" class="video-caption">點擊播放，認識校園剩食如何透過食物銀行送暖到需要的家庭。</p>
+              </div>
+              <div class="video-progress-bar">
+                <div class="video-progress-fill" id="videoProgressFill"></div>
+              </div>
+            </div>
+            <div class="video-controls">
+              <button type="button" id="toggleVideoBtn" class="btn btn-secondary">播放影片</button>
+              <span id="videoTimeText" class="video-time">00:00 / 00:15</span>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button type="button" id="completeFloor1Btn" class="btn btn-primary btn-lg">完成觀看，領取第 1 枚印章</button>
+            <p id="floor1Message" class="feedback-msg" role="status"></p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 任務 2 -->
+      <article id="panel-floor-2" class="floor-panel hidden">
+        <div class="panel-header">
+          <span class="floor-tag tag-2">任務二</span>
+          <h2>影片知識隨堂考（3 題全對）</h2>
+          <p>回答剛才影片中的 3 道認識食物銀行問題，全部答對即可解鎖第 2 層「台灣全民食物銀行協會」圖案。</p>
+        </div>
+
+        <div id="lockNotice2" class="lock-notice hidden">
+          <p>請先完成 <strong>觀看影片任務</strong>（需擁有 1/4 印章），再來挑戰隨堂考！</p>
+          <button type="button" class="btn btn-outline btn-sm goto-floor-btn" data-goto="1">前往看影片</button>
+        </div>
+
+        <form id="quizForm" class="quiz-form">
+          <div id="quizQuestionsContainer"></div>
+          <div class="action-footer">
+            <button type="submit" id="submitQuizBtn" class="btn btn-primary btn-lg">送出答案</button>
+            <p id="floor2Message" class="feedback-msg" role="status"></p>
+          </div>
+        </form>
+      </article>
+
+      <!-- 任務 3 -->
+      <article id="panel-floor-3" class="floor-panel hidden">
+        <div class="panel-header">
+          <span class="floor-tag tag-3">任務三</span>
+          <h2>寫下你的惜食心得留言</h2>
+          <p>分享觀看影片後的感想或今天想實踐的惜食行動（至少 10 個字），送出後即可解鎖第 3 層「No Waste, No Hunger」圖案。</p>
+        </div>
+
+        <div id="lockNotice3" class="lock-notice hidden">
+          <p>請先完成 <strong>隨堂考任務</strong>（需擁有 2/4 印章），再來填寫心得留言！</p>
+          <button type="button" class="btn btn-outline btn-sm goto-floor-btn" data-goto="2">前往隨堂考</button>
+        </div>
+
+        <form id="feedbackForm" class="feedback-form">
+          <label for="feedbackInput" class="form-label">你的惜食心得（至少 10 個字）</label>
+          <textarea
+            id="feedbackInput"
+            rows="4"
+            maxlength="300"
+            placeholder="例如：看完影片後才發現平常點太多吃不完很可惜，以後在學餐會量力點餐，支持食物銀行！"
+          ></textarea>
+          <div class="char-count-row">
+            <span id="feedbackCharCount">目前 0 字（至少需 10 字）</span>
+          </div>
+          <div class="action-footer">
+            <button type="submit" id="submitFeedbackBtn" class="btn btn-primary btn-lg">送出心得，領取第 3 枚印章</button>
+            <p id="floor3Message" class="feedback-msg" role="status"></p>
+          </div>
+        </form>
+
+        <div class="feedback-wall">
+          <h3>成員心得留言牆（雲端同步）</h3>
+          <ul id="feedbackList" class="feedback-list"></ul>
+        </div>
+      </article>
+
+      <!-- 任務 4 -->
+      <article id="panel-floor-4" class="floor-panel hidden">
+        <div class="panel-header">
+          <span class="floor-tag tag-4">任務四</span>
+          <h2>集滿最後一章、裝飾與匯出明信片</h2>
+          <p>解鎖第 4 層「資源不浪費，台灣無飢餓」完成完整明信片，加上專屬貼紙與祝福短語後，即可下載高畫質 PNG 或前往全家雲端列印！</p>
+        </div>
+
+        <div id="lockNotice4" class="lock-notice hidden">
+          <p>請先完成 <strong>心得留言任務</strong>（需擁有 3/4 印章），再來領取最終印章！</p>
+          <button type="button" class="btn btn-outline btn-sm goto-floor-btn" data-goto="3">前往寫心得</button>
+        </div>
+
+        <div class="step-box">
+          <h3>步驟 1：蓋下第 4 枚番茄紅印章</h3>
+          <button type="button" id="claimStamp4Btn" class="btn btn-danger btn-lg">蓋下第 4 枚印章（完成 4/4 疊印）</button>
+          <p id="floor4StampMessage" class="feedback-msg" role="status"></p>
+        </div>
+
+        <div class="step-box" id="decorPanel">
+          <h3>步驟 2：自訂明信片裝飾</h3>
+          <p class="helper-text">選擇至少 1 款可愛貼紙，或輸入專屬祝福短語：</p>
+
+          <div class="sticker-grid" id="stickerGrid" role="group" aria-label="選擇明信片貼紙"></div>
+
+          <div class="form-group">
+            <label for="customPhraseInput" class="form-label">自訂祝福短語（選填，最多 28 字）</label>
+            <input
+              type="text"
+              id="customPhraseInput"
+              maxlength="28"
+              placeholder="例如：每一口都珍惜，一起分享愛！"
+            />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="watermarkToggle" checked />
+            <span>顯示 <code>@peoplefoodbank</code> 公益浮水印</span>
+          </label>
+        </div>
+
+        <div class="step-box">
+          <h3>步驟 3：下載明信片與全家雲端列印</h3>
+          <div class="export-actions">
+            <button type="button" id="downloadPngBtn" class="btn btn-primary btn-lg">下載高畫質明信片 (PNG)</button>
+            <a
+              href="https://www.famiport.com.tw/"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="famiPrintLink"
+              class="btn btn-secondary btn-lg"
+            >
+              前往全家雲端列印
+            </a>
+          </div>
+          <p id="floor4ExportMessage" class="feedback-msg" role="status"></p>
+
+          <div class="print-guide">
+            <h4>全家 FamiPort 雲端列印操作指引</h4>
+            <ol>
+              <li>點擊上方「<strong>下載高畫質明信片 (PNG)</strong>」將圖片儲存至手機或電腦。</li>
+              <li>點擊「<strong>前往全家雲端列印</strong>」開啟 FamiPort 網頁，選擇「雲端列印 / 相片或文件上傳」並上傳剛剛下載的明信片 PNG，取得列印取件碼。</li>
+              <li>前往全家便利商店 FamiPort 機台，輸入取件碼並選擇「4x6 相片／明信片列印」即可印出實體紀念明信片！</li>
+            </ol>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>校園集章（食物銀行尋章計畫）｜Google 登入與 Cloud Firestore 同步版</p>
+      <button type="button" id="resetProgressBtn" class="btn btn-ghost btn-sm hidden">重置我的雲端集章進度</button>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

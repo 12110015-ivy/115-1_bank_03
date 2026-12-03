@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function isMember(campaignId) {
+      let campaign = get(/databases/$(database)/documents/campaigns/$(campaignId)).data;
+      return isSignedIn()
+        && campaign.memberEmails is list
+        && (
+          request.auth.token.email in campaign.memberEmails
+          || request.auth.token.email.lower() in campaign.memberEmails
+        );
+    }
+
+    match /campaigns/{campaignId} {
+      // 僅允許 memberEmails 名單內的已登入成員讀取活動設定
+      allow read: if isSignedIn()
+        && resource.data.memberEmails is list
+        && (
+          request.auth.token.email in resource.data.memberEmails
+          || request.auth.token.email.lower() in resource.data.memberEmails
+        );
+      allow write: if false;
+
+      // 成員個人集章進度、隨堂考與明信片裝飾設定（僅本人可讀寫）
+      match /progress/{emailId} {
+        allow read, write: if isMember(campaignId)
+          && (
+            emailId == request.auth.token.email
+            || emailId == request.auth.token.email.lower()
+          );
+      }
+
+      // 心得留言（memberEmails 內成員皆可讀取，且僅能新增 >= 10 字的心得）
+      match /feedbacks/{feedbackId} {
+        allow read: if isMember(campaignId);
+        allow create: if isMember(campaignId)
+          && request.resource.data.content is string
+          && request.resource.data.content.size() >= 10
+          && request.resource.data.authorEmail == request.auth.token.email.lower();
+        allow update, delete: if false;
+      }
+    }
+  }
+}
